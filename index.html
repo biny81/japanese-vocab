@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나만의 일본어 단어장</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#f7f5f2;
+ color:#333;
+ font-family:Arial,sans-serif;
+}
+
+header{
+ background:#e9dce9;
+ padding:24px 15px;
+ text-align:center;
+ border-radius:0 0 24px 24px;
+}
+
+header h2{
+ margin:0 0 8px;
+ color:#634d68;
+}
+
+header p{
+ margin:0;
+ font-size:13px;
+ color:#77677b;
+}
+
+nav{
+ display:flex;
+ overflow-x:auto;
+ background:white;
+ padding:10px 4px;
+ gap:5px;
+ position:sticky;
+ top:0;
+ z-index:10;
+}
+
+nav button{
+ flex:1;
+ min-width:65px;
+ border:0;
+ background:white;
+ padding:12px 5px;
+ border-radius:12px;
+ color:#666;
+ white-space:nowrap;
+}
+
+nav button.active{
+ background:#e9dce9;
+ color:#604768;
+ font-weight:bold;
+}
+
+main{
+ padding:16px;
+ max-width:600px;
+ margin:auto;
+}
+
+.card{
+ background:white;
+ padding:20px;
+ border-radius:18px;
+ margin-bottom:14px;
+ box-shadow:0 2px 8px #00000008;
+}
+
+h3{
+ margin-top:0;
+ color:#705879;
+}
+
+.jp{
+ font-size:32px;
+ font-weight:bold;
+ color:#57415e;
+ margin:15px 0;
+}
+
+.kana{
+ font-size:18px;
+ color:#987b9d;
+ margin:8px 0;
+}
+
+.meaning{
+ font-size:21px;
+ margin:15px 0;
+}
+
+.example{
+ background:#faf7fa;
+ padding:14px;
+ border-radius:12px;
+ line-height:1.8;
+ margin-top:15px;
+}
+
+button{
+ cursor:pointer;
+ border:0;
+ border-radius:12px;
+ padding:12px;
+ background:#e9dce9;
+ color:#604768;
+ font-size:15px;
+}
+
+button:active{
+ opacity:.7;
+}
+
+.primary{
+ background:#82658b;
+ color:white;
+}
+
+.row{
+ display:flex;
+ gap:8px;
+ margin-top:12px;
+}
+
+.row button{
+ flex:1;
+}
+
+.option{
+ display:block;
+ width:100%;
+ text-align:left;
+ background:#f7f3f8;
+ margin:8px 0;
+ padding:15px;
+}
+
+.option.correct{
+ background:#d9efdf;
+ color:#245b36;
+}
+
+.option.wrong{
+ background:#f8dddd;
+ color:#913838;
+}
+
+input{
+ width:100%;
+ padding:13px;
+ border:1px solid #ddd;
+ border-radius:10px;
+ margin:7px 0;
+ font-size:16px;
+}
+
+.small{
+ font-size:13px;
+ color:#888;
+}
+
+.stat{
+ display:flex;
+ justify-content:space-around;
+ text-align:center;
+}
+
+.stat strong{
+ display:block;
+ font-size:25px;
+ color:#80658a;
+}
+
+.hidden{
+ display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🌸 나만의 일본어 단어장</h2>
+<p>하루 20개씩 즐겁게 일본어 공부하기</p>
+</header>
+
+<nav>
+<button class="active" onclick="show('home',this)">홈</button>
+<button onclick="show('study',this)">단어장</button>
+<button onclick="show('quiz',this)">퀴즈</button>
+<button onclick="show('favorite',this)">⭐ 즐겨찾기</button>
+<button onclick="show('wrong',this)">오답노트</button>
+<button onclick="show('add',this)">단어추가</button>
+</nav>
+
+<main>
+
+<section id="home">
+
+<div class="card">
+
+<h3>오늘의 학습 🌷</h3>
+
+<p>오늘도 조금씩 일본어 실력을 키워봐요!</p>
+
+<div class="stat">
+
+<div>
+<strong id="total">100</strong>
+<span>전체 단어</span>
+</div>
+
+<div>
+<strong id="learned">0</strong>
+<span>학습 완료</span>
+</div>
+
+<div>
+<strong id="favcount">0</strong>
+<span>즐겨찾기</span>
+</div>
+
+</div>
+
+<div class="row">
+<button class="primary" onclick="show('study')">공부 시작하기</button>
+<button onclick="show('quiz')">퀴즈 풀기</button>
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>📌 학습 진도</h3>
+
+<p id="progress">학습 진도 0%</p>
+
+<div style="background:#eee;height:12px;border-radius:10px">
+<div id="bar" style="background:#b99ac1;width:0%;height:12px;border-radius:10px"></div>
+</div>
+
+</div>
+
+</section>
+
+
+<section id="study" class="hidden">
+
+<div class="card">
+
+<h3>📖 일본어 단어장</h3>
+
+<p class="small" id="studycount"></p>
+
+<div id="wordcard"></div>
+
+<div class="row">
+<button onclick="prevWord()">이전</button>
+<button class="primary" onclick="nextWord()">다음 단어</button>
+</div>
+
+</div>
+
+</section>
+
+
+<section id="quiz" class="hidden">
+
+<div class="card">
+
+<h3>📝 일본어 단어 퀴즈</h3>
+
+<p id="quiznum"></p>
+
+<div class="jp" id="question"></div>
+
+<div class="kana" id="questionkana"></div>
+
+<button id="quizvoice">🔊 발음 듣기</button>
+
+<div id="options"></div>
+
+<p id="feedback"></p>
+
+<button class="primary" onclick="nextQuiz()">다음 문제</button>
+
+</div>
+
+</section>
+
+
+<section id="favorite" class="hidden">
+
+<div class="card">
+
+<h3>⭐ 즐겨찾기 단어</h3>
+
+<div id="favlist"></div>
+
+</div>
+
+</section>
+
+
+<section id="wrong" class="hidden">
+
+<div class="card">
+
+<h3>❌ 오답노트</h3>
+
+<div id="wronglist"></div>
+
+</div>
+
+</section>
+
+
+<section id="add" class="hidden">
+
+<div class="card">
+
+<h3>➕ 나만의 단어 추가</h3>
+
+<input id="newjp" placeholder="일본어 (예: ありがとう)">
+
+<input id="newkana" placeholder="히라가나 (예: ありがとう)">
+
+<input id="newmean" placeholder="한국어 뜻">
+
+<input id="newex" placeholder="예문 (선택)">
+
+<button class="primary" style="width:100%" onclick="addWord()">
+단어 저장하기
+</button>
+
+</div>
+
+</section>
+
+</main>
+
+
+<script>
+
+// 일본어 기본 단어
+
+const initial=[
+
+["私","わたし","나, 저","私は日本人です。","저는 일본인입니다。"],
+["あなた","あなた","당신","あなたは学生ですか。","당신은 학생인가요?"],
+["人","ひと","사람","あの人は先生です。","저 사람은 선생님입니다."],
+["友達","ともだち","친구","友達と行きます。","친구와 갑니다."],
+["家族","かぞく","가족","家族が大好きです。","가족을 아주 좋아합니다."],
+["母","はは","어머니","母は料理が上手です。","어머니는 요리를 잘합니다."],
+["父","ちち","아버지","父は会社員です。","아버지는 회사원입니다."],
+["子供","こども","아이","子供がいます。","아이가 있습니다."],
+["先生","せんせい","선생님","先生に聞きます。","선생님께 물어봅니다."],
+["学生","がくせい","학생","私は学生です。","저는 학생입니다."],
+["学校","がっこう","학교","学校に行きます。","학교에 갑니다."],
+["会社","かいしゃ","회사","会社で働きます。","회사에서 일합니다."],
+["仕事","しごと","일, 직업","仕事が忙しいです。","일이 바쁩니다."],
+["今日","きょう","오늘","今日は休みです。","오늘은 휴일입니다."],
+["明日","あした","내일","明日行きます。","내일 갑니다."],
+["昨日","きのう","어제","昨日は雨でした。","어제는 비가 왔습니다."],
+["朝","あさ","아침","朝ご飯を食べます。","아침밥을 먹습니다."],
+["昼","ひる","낮, 점심","昼ご飯を食べます。","점심밥을 먹습니다."],
+["夜","よる","밤","夜は寒いです。","밤에는 춥습니다."],
+["時間","じかん","시간","時間があります。","시간이 있습니다."],
+
+["今","いま","지금","今、行きます。","지금 갑니다."],
+["毎日","まいにち","매일","毎日勉強します。","매일 공부합니다."],
+["週末","しゅうまつ","주말","週末は旅行します。","주말에는 여행합니다."],
+["天気","てんき","날씨","天気がいいです。","날씨가 좋습니다."],
+["雨","あめ","비","雨が降っています。","비가 내리고 있습니다."],
+["雪","ゆき","눈","雪がきれいです。","눈이 예쁩니다."],
+["水","みず","물","水を飲みます。","물을 마십니다."],
+["お茶","おちゃ","차","お茶をください。","차를 주세요."],
+["ご飯","ごはん","밥, 식사","ご飯を食べます。","밥을 먹습니다."],
+["パン","ぱん","빵","パンを買います。","빵을 삽니다."],
+["肉","にく","고기","肉が好きです。","고기를 좋아합니다."],
+["魚","さかな","생선","魚を食べます。","생선을 먹습니다."],
+["野菜","やさい","채소","野菜を食べます。","채소를 먹습니다."],
+["果物","くだもの","과일","果物を買います。","과일을 삽니다."],
+["卵","たまご","달걀","卵を食べます。","달걀을 먹습니다."],
+["店","みせ","가게","あの店は有名です。","저 가게는 유명합니다."],
+["駅","えき","역","駅で会いましょう。","역에서 만납시다."],
+["電車","でんしゃ","전철","電車に乗ります。","전철을 탑니다."],
+["車","くるま","자동차","車で行きます。","자동차로 갑니다."],
+["飛行機","ひこうき","비행기","飛行機に乗ります。","비행기를 탑니다."],
+
+["旅行","りょこう","여행","日本へ旅行します。","일본으로 여행합니다."],
+["ホテル","ほてる","호텔","ホテルを予約しました。","호텔을 예약했습니다."],
+["切符","きっぷ","표","切符を買います。","표를 삽니다."],
+["右","みぎ","오른쪽","右に曲がります。","오른쪽으로 돕니다."],
+["左","ひだり","왼쪽","左にあります。","왼쪽에 있습니다."],
+["前","まえ","앞","駅の前です。","역 앞입니다."],
+["後ろ","うしろ","뒤","後ろを見ます。","뒤를 봅니다."],
+["大きい","おおきい","크다","大きい家です。","큰 집입니다."],
+["小さい","ちいさい","작다","小さい犬です。","작은 개입니다."],
+["新しい","あたらしい","새롭다","新しい服です。","새 옷입니다."],
+["古い","ふるい","오래되다","古い建物です。","오래된 건물입니다."],
+["高い","たかい","높다, 비싸다","これは高いです。","이것은 비쌉니다."],
+["安い","やすい","싸다","この店は安いです。","이 가게는 쌉니다."],
+["美味しい","おいしい","맛있다","とても美味しいです。","정말 맛있습니다."],
+["楽しい","たのしい","즐겁다","旅行は楽しいです。","여행은 즐겁습니다."],
+["嬉しい","うれしい","기쁘다","とても嬉しいです。","정말 기쁩니다."],
+["忙しい","いそがしい","바쁘다","今日は忙しいです。","오늘은 바쁩니다."],
+["暑い","あつい","덥다","今日は暑いです。","오늘은 덥습니다."],
+["寒い","さむい","춥다","外は寒いです。","밖은 춥습니다."],
+["好き","すき","좋아하다","日本料理が好きです。","일본 요리를 좋아합니다."],
+
+["嫌い","きらい","싫어하다","納豆は嫌いです。","낫토는 싫어합니다."],
+["行く","いく","가다","日本に行きます。","일본에 갑니다."],
+["来る","くる","오다","友達が来ます。","친구가 옵니다."],
+["帰る","かえる","돌아가다","家に帰ります。","집에 돌아갑니다."],
+["食べる","たべる","먹다","寿司を食べます。","초밥을 먹습니다."],
+["飲む","のむ","마시다","水を飲みます。","물을 마십니다."],
+["見る","みる","보다","映画を見ます。","영화를 봅니다."],
+["聞く","きく","듣다, 묻다","音楽を聞きます。","음악을 듣습니다."],
+["話す","はなす","말하다","日本語を話します。","일본어를 말합니다."],
+["読む","よむ","읽다","本を読みます。","책을 읽습니다."],
+["書く","かく","쓰다","名前を書きます。","이름을 씁니다."],
+["買う","かう","사다","服を買います。","옷을 삽니다."],
+["待つ","まつ","기다리다","ここで待ちます。","여기서 기다립니다."],
+["寝る","ねる","자다","早く寝ます。","일찍 잡니다."],
+["起きる","おきる","일어나다","朝七時に起きます。","아침 7시에 일어납니다."],
+["働く","はたらく","일하다","会社で働きます。","회사에서 일합니다."],
+["休む","やすむ","쉬다","今日は休みます。","오늘은 쉽니다."],
+["勉強","べんきょう","공부","日本語を勉強します。","일본어를 공부합니다."],
+["日本語","にほんご","일본어","日本語が好きです。","일본어를 좋아합니다."],
+["英語","えいご","영어","英語を話します。","영어를 말합니다."],
+
+["韓国","かんこく","한국","韓国から来ました。","한국에서 왔습니다."],
+["日本","にほん","일본","日本に行きたいです。","일본에 가고 싶습니다."],
+["温泉","おんせん","온천","温泉に入りたいです。","온천에 들어가고 싶습니다."],
+["景色","けしき","경치","景色がきれいです。","경치가 아름답습니다."],
+["写真","しゃしん","사진","写真を撮ります。","사진을 찍습니다."],
+["料理","りょうり","요리","日本料理が好きです。","일본 요리를 좋아합니다."],
+["寿司","すし","초밥","寿司を食べたいです。","초밥을 먹고 싶습니다."],
+["ラーメン","らーめん","라멘","ラーメンをください。","라멘을 주세요."],
+["買い物","かいもの","쇼핑","買い物に行きます。","쇼핑하러 갑니다."],
+["お金","おかね","돈","お金がありません。","돈이 없습니다."],
+["財布","さいふ","지갑","財布を忘れました。","지갑을 잊어버렸습니다."],
+["入口","いりぐち","입구","入口はあちらです。","입구는 저쪽입니다."],
+["出口","でぐち","출구","出口はどこですか。","출구는 어디인가요?"],
+["大丈夫","だいじょうぶ","괜찮다","大丈夫です。","괜찮습니다."],
+["本当","ほんとう","정말, 진짜","本当ですか。","정말인가요?"],
+["少し","すこし","조금","少し待ってください。","조금 기다려 주세요."],
+["たくさん","たくさん","많이","たくさん食べます。","많이 먹습니다."],
+["一緒","いっしょ","함께","一緒に行きましょう。","함께 갑시다."],
+["ありがとう","ありがとう","고마워요","ありがとうございます。","감사합니다."],
+["すみません","すみません","실례합니다, 죄송합니다","すみません、駅はどこですか。","실례합니다, 역은 어디인가요?"],
+
+["お願いします","おねがいします","부탁합니다","これをお願いします。","이것 부탁합니다."],
+["ください","ください","주세요","水をください。","물을 주세요."]
+
+];
+
+
+// 단어 및 학습 기록 저장
+
+let words=JSON.parse(localStorage.getItem("jpwords")||"null")
+ || initial.map((w,i)=>({
+ id:i,
+ jp:w[0],
+ kana:w[1],
+ mean:w[2],
+ ex:w[3],
+ exmean:w[4]
+ }));
+
+let learned=JSON.parse(localStorage.getItem("jplearned")||"[]");
+let fav=JSON.parse(localStorage.getItem("jpfav")||"[]");
+let wrong=JSON.parse(localStorage.getItem("jpwrong")||"[]");
+
+let idx=0;
+let quizWord=null;
+let answered=false;
+
+
+// 저장
+
+function save(){
+
+ localStorage.setItem("jpwords",JSON.stringify(words));
+ localStorage.setItem("jplearned",JSON.stringify(learned));
+ localStorage.setItem("jpfav",JSON.stringify(fav));
+ localStorage.setItem("jpwrong",JSON.stringify(wrong));
+
+ updateStats();
+
+}
+
+
+// HTML 특수문자 처리
+
+function esc(text){
+
+ return String(text||"")
+ .replace(/&/g,"&amp;")
+ .replace(/</g,"&lt;")
+ .replace(/>/g,"&gt;")
+ .replace(/"/g,"&quot;")
+ .replace(/'/g,"&#39;");
+
+}
+
+
+// 통계
+
+function updateStats(){
+
+ document.getElementById("total").textContent=words.length;
+
+ document.getElementById("learned").textContent=learned.length;
+
+ document.getElementById("favcount").textContent=fav.length;
+
+ let p=Math.round(learned.length/words.length*100)||0;
+
+ document.getElementById("progress").textContent="학습 진도 "+p+"%";
+
+ document.getElementById("bar").style.width=p+"%";
+
+}
+
+
+// 화면 이동
+
+function show(id,btn){
+
+ document.querySelectorAll("main section").forEach(s=>{
+  s.classList.add("hidden");
+ });
+
+ document.getElementById(id).classList.remove("hidden");
+
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.classList.remove("active");
+ });
+
+ if(btn)btn.classList.add("active");
+
+ if(id==="study")renderWord();
+
+ if(id==="favorite")renderList("favlist",fav);
+
+ if(id==="wrong")renderList("wronglist",wrong);
+
+ if(id==="quiz")newQuiz();
+
+}
+
+
+// ⭐ 가장 중요한 발음 기능
+
+// 반드시 히라가나를 직접 읽도록 수정
+
+function speak(kana){
+
+ if(!window.speechSynthesis){
+
+  alert("이 브라우저에서는 음성을 지원하지 않습니다.");
+
+  return;
+
+ }
+
+ speechSynthesis.cancel();
+
+ let u=new SpeechSynthesisUtterance(kana);
+
+ u.lang="ja-JP";
+
+ u.rate=0.85;
+
+ speechSynthesis.speak(u);
+
+}
+
+
+// 발음 버튼 연결
+
+function bindSpeak(){
+
+ document.querySelectorAll("[data-speak]").forEach(btn=>{
+
+  btn.onclick=function(){
+
+   speak(this.dataset.speak);
+
+  };
+
+ });
+
+}
+
+
+// 단어 표시
+
+function renderWord(){
+
+ let w=words[idx];
+
+ if(!w)return;
+
+ document.getElementById("studycount").textContent=
+ (idx+1)+" / "+words.length;
+
+ document.getElementById("wordcard").innerHTML=`
+
+ <div class="jp">${esc(w.jp)}</div>
+
+ <div class="kana">${esc(w.kana)}</div>
+
+ <div class="meaning">${esc(w.mean)}</div>
+
+ <button data-speak="${esc(w.kana)}">
+ 🔊 일본어 발음 듣기
+ </button>
+
+ <div class="example">
+
+ <div>${esc(w.ex)}</div>
+
+ <div>${esc(w.exmean)}</div>
+
+ </div>
+
+ <div class="row">
+
+ <button onclick="toggleFav(${w.id})">
+
+ ${fav.includes(w.id)?"⭐ 즐겨찾기 해제":"☆ 즐겨찾기"}
+
+ </button>
+
+ <button onclick="markLearned(${w.id})">
+
+ ${learned.includes(w.id)?"✓ 학습 완료":"학습 완료 표시"}
+
+ </button>
+
+ </div>
+
+ `;
+
+ bindSpeak();
+
+}
+
+
+function nextWord(){
+
+ idx=(idx+1)%words.length;
+
+ renderWord();
+
+}
+
+
+function prevWord(){
+
+ idx=(idx-1+words.length)%words.length;
+
+ renderWord();
+
+}
+
+
+// 학습 완료
+
+function markLearned(id){
+
+ if(!learned.includes(id)){
+
+  learned.push(id);
+
+ }
+
+ save();
+
+ renderWord();
+
+}
+
+
+// 즐겨찾기
+
+function toggleFav(id){
+
+ fav=fav.includes(id)
+ ?fav.filter(x=>x!==id)
+ :[...fav,id];
+
+ save();
+
+ renderWord();
+
+}
+
+
+// 즐겨찾기 및 오답 표시
+
+function renderList(target,ids){
+
+ let el=document.getElementById(target);
+
+ let list=words.filter(w=>ids.includes(w.id));
+
+ if(!list.length){
+
+  el.innerHTML="아직 등록된 단어가 없습니다.";
+
+  return;
+
+ }
+
+ el.innerHTML=list.map(w=>`
+
+ <div class="example">
+
+ <b>${esc(w.jp)}</b>
+
+ <div class="kana">${esc(w.kana)}</div>
+
+ <div>${esc(w.mean)}</div>
+
+ <button data-speak="${esc(w.kana)}">
+ 🔊 발음
+ </button>
+
+ </div>
+
+ `).join("");
+
+ bindSpeak();
+
+}
+
+
+// 퀴즈 시작
+
+function newQuiz(){
+
+ answered=false;
+
+ quizWord=words[Math.floor(Math.random()*words.length)];
+
+ document.getElementById("question").textContent=quizWord.jp;
+
+ document.getElementById("questionkana").textContent=quizWord.kana;
+
+ document.getElementById("quiznum").textContent="뜻을 맞혀보세요!";
+
+ document.getElementById("feedback").textContent="";
+
+ document.getElementById("quizvoice").onclick=function(){
+
+  speak(quizWord.kana);
+
+ };
+
+ let choices=[quizWord.mean];
+
+ while(choices.length<4){
+
+  let m=words[Math.floor(Math.random()*words.length)].mean;
+
+  if(!choices.includes(m))choices.push(m);
+
+ }
+
+ choices.sort(()=>Math.random()-.5);
+
+ document.getElementById("options").innerHTML=choices.map(c=>`
+
+ <button class="option" data-choice="${esc(c)}">
+
+ ${esc(c)}
+
+ </button>
+
+ `).join("");
+
+ document.querySelectorAll("[data-choice]").forEach(btn=>{
+
+  btn.onclick=function(){
+
+   answer(this,this.dataset.choice);
+
+  };
+
+ });
+
+}
+
+
+// 정답 확인
+
+function answer(btn,value){
+
+ if(answered)return;
+
+ answered=true;
+
+ if(value===quizWord.mean){
+
+  btn.classList.add("correct");
+
+  document.getElementById("feedback").textContent=
+  "정답이에요! 잘했어요! 🎉";
+
+  if(!learned.includes(quizWord.id)){
+
+   learned.push(quizWord.id);
+
+  }
+
+ }else{
+
+  btn.classList.add("wrong");
+
+  document.getElementById("feedback").textContent=
+  "아쉬워요! 정답은 "+quizWord.mean+" 입니다.";
+
+  if(!wrong.includes(quizWord.id)){
+
+   wrong.push(quizWord.id);
+
+  }
+
+  document.querySelectorAll(".option").forEach(b=>{
+
+   if(b.textContent.trim()===quizWord.mean){
+
+    b.classList.add("correct");
+
+   }
+
+  });
+
+ }
+
+ save();
+
+}
+
+
+// 다음 퀴즈
+
+function nextQuiz(){
+
+ newQuiz();
+
+}
+
+
+// 나만의 단어 추가
+
+function addWord(){
+
+ let jp=document.getElementById("newjp").value.trim();
+
+ let kana=document.getElementById("newkana").value.trim();
+
+ let mean=document.getElementById("newmean").value.trim();
+
+ let ex=document.getElementById("newex").value.trim();
+
+ if(!jp||!kana||!mean){
+
+  alert("일본어, 히라가나, 뜻을 입력해 주세요.");
+
+  return;
+
+ }
+
+ let id=Date.now();
+
+ words.push({
+
+  id:id,
+
+  jp:jp,
+
+  kana:kana,
+
+  mean:mean,
+
+  ex:ex,
+
+  exmean:""
+
+ });
+
+ save();
+
+ ["newjp","newkana","newmean","newex"].forEach(x=>{
+
+  document.getElementById(x).value="";
+
+ });
+
+ alert("단어가 저장되었습니다! 🌸");
+
+}
+
+
+// 처음 실행
+
+updateStats();
+
+</script>
+
+</body>
+</html>
